@@ -1,26 +1,105 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-paper: #f6f4ef;
+  --bg-stone: #eae6dd;
+  --bg-obsidian: #0c0b0a;
+  --bg-darkroom: #151412;
+  --ink-primary: #121110;
+  --ink-secondary: #3f3b36;
+  --ink-muted: #6b655c;
+  --ink-on-dark: #f4f1ea;
+  --ink-on-dark-muted: #a69f95;
+  --accent-sepia: #a66a38;
+  --border-hairline: rgba(18, 17, 16, 0.12);
+  --border-dark: rgba(244, 241, 234, 0.14);
+  --font-display: var(--font-instrument-serif), Georgia, serif;
+  --font-sans: var(--font-manrope), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --font-script: var(--font-caveat), cursive;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-paper);
+  color: var(--ink-primary);
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-paper);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Prevent iOS Safari zoom on input focus while staying crisp on desktop */
+@media (max-width: 640px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Hide scrollbars on horizontal touch carousels & filter strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Editorial slow ambient drift for hero poster fallback when no hero video is set */
+@keyframes heroDrift {
+  0% {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.08) translate3d(-1.2%, -0.8%, 0);
+  }
+  100% {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+}
+
+.animate-hero-drift {
+  animation: heroDrift 24s ease-in-out infinite;
+}
+
+/* Subtle architectural studio light beam when awaiting hero video/poster upload */
+.hero-darkroom-atmosphere {
+  background:
+    radial-gradient(ellipse 75% 55% at 72% 28%, rgba(166, 106, 56, 0.22), transparent 65%),
+    radial-gradient(ellipse 60% 60% at 18% 82%, rgba(244, 241, 234, 0.06), transparent 60%),
+    linear-gradient(165deg, #161412 0%, #0c0b0a 58%, #110f0d 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-hero-drift {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Subtle photographic grain texture overlay */
+.film-grain {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 0);
+  background-size: 3px 3px;
+}
+
+/* Focus accessibility */
+:focus-visible {
+  outline: 2px solid var(--accent-sepia);
+  outline-offset: 3px;
+}
+
+::selection {
+  background-color: #121110;
+  color: #f6f4ef;
 }
