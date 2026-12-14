@@ -408,7 +408,7 @@ export function createProject(input: {
 
 export function updateProjectById(
   id: string,
-  patch: Partial<Project> & {
+  patch: Partial<Omit<Project, "images">> & {
     images?: Array<{
       id?: string;
       url: string;
