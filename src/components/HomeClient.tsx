@@ -8,6 +8,35 @@ import type { Category, Project, SiteSettings, VideoItem } from "@/lib/types";
 import { useBooking } from "./BookingContext";
 import { Lightbox, type LightboxSlide } from "./Lightbox";
 import { ArchivalFrame } from "./ArchivalFrame";
+import { BrandLogo } from "./BrandLogo";
+
+const CLIENT_REVIEW_SCREENSHOTS = [
+  {
+    url: "/uploads/images/review-01.webp",
+    alt: "Verified WhatsApp client review from Ify Divine for Teshow-Clickss",
+    label: "Ify Divine · Portrait Session",
+  },
+  {
+    url: "/uploads/images/review-02.webp",
+    alt: "Verified WhatsApp client review from Bolanle for Teshow-Clickss",
+    label: "Bolanle · Studio Portraits",
+  },
+  {
+    url: "/uploads/images/review-03.webp",
+    alt: "Verified WhatsApp client review after lifestyle gallery delivery",
+    label: "Lifestyle Delivery · Lagos",
+  },
+  {
+    url: "/uploads/images/review-04.webp",
+    alt: "Verified WhatsApp client thank-you note after photography session",
+    label: "Session Feedback · Lagos",
+  },
+  {
+    url: "/uploads/images/review-05.webp",
+    alt: "Verified WhatsApp client reaction to Teshow-Clickss cover photography",
+    label: "Client Reaction · Cover Frame",
+  },
+];
 
 interface HomeClientProps {
   settings: SiteSettings;
@@ -25,6 +54,16 @@ export function HomeClient({
   const { openBooking } = useBooking();
   const [activeCatIdx, setActiveCatIdx] = useState(0);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const [reviewLightboxIdx, setReviewLightboxIdx] = useState<number | null>(
+    null
+  );
+
+  const reviewSlides: LightboxSlide[] = CLIENT_REVIEW_SCREENSHOTS.map((r) => ({
+    url: r.url,
+    alt: r.alt,
+    caption: r.label,
+    projectTitle: "TESHOW-CLICKSS — Verified Client Review",
+  }));
 
   const lightboxSlides: LightboxSlide[] = featuredProjects
     .filter((p) => Boolean(p.cover_image_url))
@@ -467,56 +506,72 @@ export function HomeClient({
       </section>
 
       {/* =====================================================================
-          E2. CLIENT REFLECTIONS (Verified from Reviews/ folder)
+          E2. CLIENT REFLECTIONS — BRANDED TEESHOW CLICKS REVIEW FRAMES
          ===================================================================== */}
       <section className="bg-[#EAE6DD] border-t border-black/10 py-16 sm:py-24">
         <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
-          <div className="max-w-2xl pb-10 border-b border-black/10">
-            <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#A66A38]">
-              04 / Client Words
-            </p>
-            <h2
-              className="mt-2.5 text-3xl sm:text-5xl font-normal tracking-tight"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
-              Memories <span className="italic">Remembered</span>
-            </h2>
+          <div className="flex items-end justify-between gap-4 pb-8 sm:pb-10 border-b border-black/10">
+            <div className="max-w-2xl">
+              <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#A66A38]">
+                04 / Verified Client Reviews
+              </p>
+              <h2
+                className="mt-2.5 text-3xl sm:text-5xl font-normal tracking-tight"
+                style={{ fontFamily: "var(--font-display)" }}
+              >
+                Memories <span className="italic">Remembered</span>
+              </h2>
+            </div>
+            <span className="md:hidden font-mono text-[10px] uppercase tracking-[0.2em] text-[#6B655C]">
+              Swipe &rarr;
+            </span>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
-            {[
-              {
-                quote:
-                  "Your editing is soooo sleek. It's very nice and professional. I really can't wait for you to be recognised — you're sooo good.",
-                author: "Ify Divine",
-                context: "Portrait Client",
-              },
-              {
-                quote:
-                  "I love them, thank you so much! I'm really grateful — Teeshow Clicks or nothing.",
-                author: "Bolanle",
-                context: "Studio Portrait Client",
-              },
-              {
-                quote:
-                  "Thank you for yesterday, it was nice working with you. You too bad iswr!!",
-                author: "Verified Client",
-                context: "Lifestyle & Portrait Sessions",
-              },
-            ].map((item, idx) => (
+          {/* Mobile horizontal swipe carousel (< md) + Desktop editorial grid (md+) */}
+          <div className="mt-10 -mx-5 px-5 md:mx-0 md:px-0 flex md:grid md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-7 overflow-x-auto md:overflow-visible snap-x snap-mandatory no-scrollbar pb-2 md:pb-0">
+            {CLIENT_REVIEW_SCREENSHOTS.map((review, idx) => (
               <figure
-                key={idx}
-                className="bg-[#F6F4EF] border border-black/10 p-6 sm:p-8 flex flex-col justify-between gap-6"
+                key={review.url}
+                className="snap-start shrink-0 w-[84vw] max-w-[340px] md:w-auto md:max-w-none bg-[#0C0B0A] text-[#F4F1EA] border border-white/15 flex flex-col justify-between shadow-sm group"
               >
-                <blockquote
-                  className="text-xl sm:text-2xl leading-snug text-[#121110]"
-                  style={{ fontFamily: "var(--font-display)" }}
+                {/* Branded Teeshow Clicks Logo Frame Header */}
+                <div className="px-4 py-3.5 border-b border-white/10 flex items-center justify-between gap-3 bg-[#141210]">
+                  <BrandLogo
+                    logoUrl={settings.logo_url}
+                    brandName={settings.brand_name}
+                    variant="light"
+                    size="sm"
+                  />
+                  <span className="font-mono text-[9px] uppercase tracking-[0.22em] text-[#E5C9A8]">
+                    Verified &middot; 0{idx + 1}
+                  </span>
+                </div>
+
+                {/* Real Client WhatsApp Screenshot framed in matte obsidian */}
+                <button
+                  type="button"
+                  onClick={() => setReviewLightboxIdx(idx)}
+                  aria-label={`Enlarge ${review.label}`}
+                  className="relative p-3 sm:p-4 bg-[#0C0B0A] flex-1 flex items-center justify-center cursor-zoom-in text-left"
                 >
-                  &ldquo;{item.quote}&rdquo;
-                </blockquote>
-                <figcaption className="pt-4 border-t border-black/10 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-[#6B655C]">
-                  <span className="text-[#121110]">{item.author}</span>
-                  <span>{item.context}</span>
+                  <div className="relative w-full overflow-hidden border border-white/10 bg-[#121110]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={review.url}
+                      alt={review.alt}
+                      loading="lazy"
+                      className="w-full h-auto max-h-[360px] object-contain mx-auto transition-transform duration-500 group-hover:scale-[1.02]"
+                    />
+                  </div>
+                  <span className="absolute bottom-6 right-6 bg-[#0C0B0A]/85 border border-white/15 text-white p-2 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                    <Maximize2 className="w-3.5 h-3.5" />
+                  </span>
+                </button>
+
+                {/* Branded Tagline Footer Bar */}
+                <figcaption className="px-4 py-3 border-t border-white/10 bg-[#141210] flex items-center justify-between gap-2 font-mono text-[9px] uppercase tracking-[0.18em] text-[#A69F95]">
+                  <span className="truncate text-[#F4F1EA]">{review.label}</span>
+                  <span className="shrink-0 text-[#A66A38]">@teeshow_clickss</span>
                 </figcaption>
               </figure>
             ))}
@@ -568,6 +623,13 @@ export function HomeClient({
         index={lightboxIdx}
         onClose={() => setLightboxIdx(null)}
         onChangeIndex={setLightboxIdx}
+      />
+
+      <Lightbox
+        slides={reviewSlides}
+        index={reviewLightboxIdx}
+        onClose={() => setReviewLightboxIdx(null)}
+        onChangeIndex={setReviewLightboxIdx}
       />
     </div>
   );
