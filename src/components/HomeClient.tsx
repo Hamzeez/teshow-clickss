@@ -467,6 +467,64 @@ export function HomeClient({
       </section>
 
       {/* =====================================================================
+          E2. CLIENT REFLECTIONS (Verified from Reviews/ folder)
+         ===================================================================== */}
+      <section className="bg-[#EAE6DD] border-t border-black/10 py-16 sm:py-24">
+        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+          <div className="max-w-2xl pb-10 border-b border-black/10">
+            <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#A66A38]">
+              04 / Client Words
+            </p>
+            <h2
+              className="mt-2.5 text-3xl sm:text-5xl font-normal tracking-tight"
+              style={{ fontFamily: "var(--font-display)" }}
+            >
+              Memories <span className="italic">Remembered</span>
+            </h2>
+          </div>
+
+          <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+            {[
+              {
+                quote:
+                  "Your editing is soooo sleek. It's very nice and professional. I really can't wait for you to be recognised — you're sooo good.",
+                author: "Ify Divine",
+                context: "Portrait Client",
+              },
+              {
+                quote:
+                  "I love them, thank you so much! I'm really grateful — Teeshow Clicks or nothing.",
+                author: "Bolanle",
+                context: "Studio Portrait Client",
+              },
+              {
+                quote:
+                  "Thank you for yesterday, it was nice working with you. You too bad iswr!!",
+                author: "Verified Client",
+                context: "Lifestyle & Portrait Sessions",
+              },
+            ].map((item, idx) => (
+              <figure
+                key={idx}
+                className="bg-[#F6F4EF] border border-black/10 p-6 sm:p-8 flex flex-col justify-between gap-6"
+              >
+                <blockquote
+                  className="text-xl sm:text-2xl leading-snug text-[#121110]"
+                  style={{ fontFamily: "var(--font-display)" }}
+                >
+                  &ldquo;{item.quote}&rdquo;
+                </blockquote>
+                <figcaption className="pt-4 border-t border-black/10 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-[#6B655C]">
+                  <span className="text-[#121110]">{item.author}</span>
+                  <span>{item.context}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* =====================================================================
           F. BOOKING CONVERSION SECTION
          ===================================================================== */}
       <section className="bg-[#0C0B0A] text-[#F4F1EA] py-16 sm:py-24 lg:py-32 border-t border-white/10">

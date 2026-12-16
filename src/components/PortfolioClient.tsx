@@ -57,7 +57,7 @@ export function PortfolioClient({
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
         <div className="max-w-3xl pb-8 sm:pb-12">
           <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#A66A38]">
-            Visual Archive &middot; @teeshow_clickss
+            Capturing Moments, Creating Memories &middot; @teeshow_clickss
           </p>
           <h1
             className="mt-2.5 text-4xl sm:text-6xl lg:text-7xl font-normal tracking-tight leading-[0.98]"
@@ -66,9 +66,9 @@ export function PortfolioClient({
             Selected <span className="italic">Portfolio</span>
           </h1>
           <p className="mt-4 sm:mt-5 text-sm sm:text-base text-[#3F3B36] max-w-xl leading-relaxed">
-            Explore commissions across fashion, portraiture, lifestyle, brand
-            storytelling and live events. Select any collection to view the full
-            series.
+            Explore commissions across portraits, live events, headshots,
+            graduation milestones, lifestyle and brand storytelling. Select any
+            collection to view the full series.
           </p>
         </div>
 

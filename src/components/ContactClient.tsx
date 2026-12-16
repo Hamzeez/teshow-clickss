@@ -56,7 +56,7 @@ export function ContactClient({
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
         <div className="max-w-3xl pb-14 border-b border-black/10">
           <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#A66A38]">
-            Enquiries &amp; Bookings
+            Capturing Moments, Creating Memories
           </p>
           <h1
             className="mt-3 text-5xl sm:text-6xl lg:text-7xl font-normal tracking-tight leading-[0.98]"
@@ -65,9 +65,9 @@ export function ContactClient({
             Start a <span className="italic">Conversation</span>
           </h1>
           <p className="mt-5 text-base text-[#3F3B36] max-w-xl leading-relaxed">
-            All photography bookings and creative collaborations begin with a
-            direct WhatsApp conversation. Fill in what you know — every field is
-            optional.
+            Let&apos;s turn your next moment into a lasting memory. All
+            photography bookings and enquiries open directly on WhatsApp — fill
+            in what you know, every field is optional.
           </p>
         </div>
 

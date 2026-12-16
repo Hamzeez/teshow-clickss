@@ -14,7 +14,7 @@ export function ServicesClient({ services }: { services: ServiceItem[] }) {
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
         <div className="max-w-3xl pb-10 sm:pb-16 border-b border-black/10">
           <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#A66A38]">
-            Offerings &amp; Commissions
+            Capturing Moments, Creating Memories
           </p>
           <h1
             className="mt-2.5 text-4xl sm:text-6xl lg:text-7xl font-normal tracking-tight leading-[0.98]"
@@ -23,9 +23,9 @@ export function ServicesClient({ services }: { services: ServiceItem[] }) {
             Photography <span className="italic">Services</span>
           </h1>
           <p className="mt-5 text-sm sm:text-base text-[#3F3B36] max-w-xl leading-relaxed">
-            Every commission is tailored to your creative brief, location and
-            deliverables. Select a discipline below to initiate a direct
-            WhatsApp conversation for a personalised quote.
+            Every session is tailored to turn your milestone, portrait, event or
+            brand vision into lasting visual memories. Select a discipline below
+            to start a direct WhatsApp conversation for a personalised quote.
           </p>
         </div>
 
