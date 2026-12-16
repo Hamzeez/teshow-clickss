@@ -7,6 +7,7 @@ import {
   getSiteSettings,
   listCategories,
   listProjects,
+  listReviews,
   listServices,
   listVideos,
 } from "@/lib/db";
@@ -32,9 +33,10 @@ export default async function AdminPage() {
   const projects = listProjects({ onlyPublished: false, includeImages: true });
   const services = listServices(false);
   const videos = listVideos(false);
+  const reviews = listReviews(false);
   const storageMode = isSupabaseStorageConfigured()
     ? "Supabase Storage"
-    : "Local Persistent Disk + Sharp WebP";
+    : "Cloudflare Edge Assets + CMS";
 
   return (
     <AdminDashboardClient
@@ -45,6 +47,7 @@ export default async function AdminPage() {
       initialProjects={projects}
       initialServices={services}
       initialVideos={videos}
+      initialReviews={reviews}
       storageMode={storageMode}
     />
   );

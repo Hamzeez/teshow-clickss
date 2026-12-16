@@ -4,45 +4,24 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowUpRight, ArrowRight, Play, Maximize2 } from "lucide-react";
-import type { Category, Project, SiteSettings, VideoItem } from "@/lib/types";
+import type {
+  Category,
+  Project,
+  ReviewItem,
+  SiteSettings,
+  VideoItem,
+} from "@/lib/types";
 import { useBooking } from "./BookingContext";
 import { Lightbox, type LightboxSlide } from "./Lightbox";
 import { ArchivalFrame } from "./ArchivalFrame";
 import { BrandLogo } from "./BrandLogo";
-
-const CLIENT_REVIEW_SCREENSHOTS = [
-  {
-    url: "/uploads/images/review-01.webp",
-    alt: "Verified WhatsApp client review from Ify Divine for Teshow-Clickss",
-    label: "Ify Divine · Portrait Session",
-  },
-  {
-    url: "/uploads/images/review-02.webp",
-    alt: "Verified WhatsApp client review from Bolanle for Teshow-Clickss",
-    label: "Bolanle · Studio Portraits",
-  },
-  {
-    url: "/uploads/images/review-03.webp",
-    alt: "Verified WhatsApp client review after lifestyle gallery delivery",
-    label: "Lifestyle Delivery · Lagos",
-  },
-  {
-    url: "/uploads/images/review-04.webp",
-    alt: "Verified WhatsApp client thank-you note after photography session",
-    label: "Session Feedback · Lagos",
-  },
-  {
-    url: "/uploads/images/review-05.webp",
-    alt: "Verified WhatsApp client reaction to Teshow-Clickss cover photography",
-    label: "Client Reaction · Cover Frame",
-  },
-];
 
 interface HomeClientProps {
   settings: SiteSettings;
   featuredProjects: Project[];
   categories: Category[];
   btsVideos: VideoItem[];
+  reviews: ReviewItem[];
 }
 
 export function HomeClient({
@@ -50,6 +29,7 @@ export function HomeClient({
   featuredProjects,
   categories,
   btsVideos,
+  reviews,
 }: HomeClientProps) {
   const { openBooking } = useBooking();
   const [activeCatIdx, setActiveCatIdx] = useState(0);
@@ -58,9 +38,9 @@ export function HomeClient({
     null
   );
 
-  const reviewSlides: LightboxSlide[] = CLIENT_REVIEW_SCREENSHOTS.map((r) => ({
-    url: r.url,
-    alt: r.alt,
+  const reviewSlides: LightboxSlide[] = reviews.map((r) => ({
+    url: r.image_url,
+    alt: r.alt_text || r.label,
     caption: r.label,
     projectTitle: "TESHOW-CLICKSS — Verified Client Review",
   }));
@@ -508,6 +488,7 @@ export function HomeClient({
       {/* =====================================================================
           E2. CLIENT REFLECTIONS — BRANDED TEESHOW CLICKS REVIEW FRAMES
          ===================================================================== */}
+      {reviews.length > 0 && (
       <section className="bg-[#EAE6DD] border-t border-black/10 py-16 sm:py-24">
         <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
           <div className="flex items-end justify-between gap-4 pb-8 sm:pb-10 border-b border-black/10">
@@ -529,9 +510,9 @@ export function HomeClient({
 
           {/* Mobile horizontal swipe carousel (< md) + Desktop editorial grid (md+) */}
           <div className="mt-10 -mx-5 px-5 md:mx-0 md:px-0 flex md:grid md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-7 overflow-x-auto md:overflow-visible snap-x snap-mandatory no-scrollbar pb-2 md:pb-0">
-            {CLIENT_REVIEW_SCREENSHOTS.map((review, idx) => (
+            {reviews.map((review, idx) => (
               <figure
-                key={review.url}
+                key={review.id}
                 className="snap-start shrink-0 w-[84vw] max-w-[340px] md:w-auto md:max-w-none bg-[#0C0B0A] text-[#F4F1EA] border border-white/15 flex flex-col justify-between shadow-sm group"
               >
                 {/* Branded Teeshow Clicks Logo Frame Header */}
@@ -543,7 +524,7 @@ export function HomeClient({
                     size="sm"
                   />
                   <span className="font-mono text-[9px] uppercase tracking-[0.22em] text-[#E5C9A8]">
-                    Verified &middot; 0{idx + 1}
+                    Verified &middot; {String(idx + 1).padStart(2, "0")}
                   </span>
                 </div>
 
@@ -557,8 +538,8 @@ export function HomeClient({
                   <div className="relative w-full overflow-hidden border border-white/10 bg-[#121110]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={review.url}
-                      alt={review.alt}
+                      src={review.image_url}
+                      alt={review.alt_text || review.label}
                       loading="lazy"
                       className="w-full h-auto max-h-[360px] object-contain mx-auto transition-transform duration-500 group-hover:scale-[1.02]"
                     />
@@ -578,6 +559,7 @@ export function HomeClient({
           </div>
         </div>
       </section>
+      )}
 
       {/* =====================================================================
           F. BOOKING CONVERSION SECTION

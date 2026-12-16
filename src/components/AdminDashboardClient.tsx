@@ -23,6 +23,7 @@ import {
   Star,
   Eye,
   EyeOff,
+  MessageSquareQuote,
 } from "lucide-react";
 import type {
   AdminUser,
@@ -30,6 +31,7 @@ import type {
   ConversionSummary,
   Project,
   ProjectImage,
+  ReviewItem,
   ServiceItem,
   SiteSettings,
   VideoItem,
@@ -43,6 +45,7 @@ type TabId =
   | "categories"
   | "videos"
   | "services"
+  | "reviews"
   | "homepage"
   | "settings";
 
@@ -72,6 +75,7 @@ interface AdminDashboardProps {
   initialProjects: Project[];
   initialServices: ServiceItem[];
   initialVideos: VideoItem[];
+  initialReviews: ReviewItem[];
   storageMode: string;
 }
 
@@ -83,6 +87,7 @@ export function AdminDashboardClient({
   initialProjects,
   initialServices,
   initialVideos,
+  initialReviews,
   storageMode,
 }: AdminDashboardProps) {
   const router = useRouter();
@@ -91,6 +96,7 @@ export function AdminDashboardClient({
   const [projects, setProjects] = useState<Project[]>(initialProjects);
   const [services, setServices] = useState<ServiceItem[]>(initialServices);
   const [videos, setVideos] = useState<VideoItem[]>(initialVideos);
+  const [reviews, setReviews] = useState<ReviewItem[]>(initialReviews);
   const [settings, setSettings] = useState<SiteSettings>(initialSettings);
   const [toast, setToast] = useState<{ type: "ok" | "err"; msg: string } | null>(
     null
@@ -481,6 +487,76 @@ export function AdminDashboardClient({
   };
 
   // =========================================================================
+  // CLIENT REVIEWS EDITOR STATE (Branded Screenshot Frames)
+  // =========================================================================
+  const [revForm, setRevForm] = useState({
+    id: "",
+    label: "",
+    image_url: "",
+    alt_text: "",
+    display_order: 0,
+    is_published: true,
+  });
+
+  const saveReview = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!revForm.image_url.trim()) {
+      notify("Please upload a review screenshot first.", "err");
+      return;
+    }
+    const isUpdate = Boolean(revForm.id);
+    const res = await fetch("/api/admin/reviews", {
+      method: isUpdate ? "PATCH" : "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(revForm),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      notify(data.error || "Could not save client review.", "err");
+      return;
+    }
+    setReviews(data.reviews);
+    setRevForm({
+      id: "",
+      label: "",
+      image_url: "",
+      alt_text: "",
+      display_order: 0,
+      is_published: true,
+    });
+    notify(
+      isUpdate
+        ? "Client review updated."
+        : "Client review added in Teeshow Clicks branded frame."
+    );
+  };
+
+  const toggleReviewPublished = async (r: ReviewItem) => {
+    const res = await fetch("/api/admin/reviews", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: r.id, is_published: !r.is_published }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      setReviews(data.reviews);
+      notify(r.is_published ? "Review hidden from homepage." : "Review published.");
+    }
+  };
+
+  const deleteReview = async (id: string) => {
+    if (!confirm("Delete this client review screenshot?")) return;
+    const res = await fetch(`/api/admin/reviews?id=${id}`, {
+      method: "DELETE",
+    });
+    const data = await res.json();
+    if (res.ok) {
+      setReviews(data.reviews);
+      notify("Client review deleted.");
+    }
+  };
+
+  // =========================================================================
   // SETTINGS & PASSWORD SAVE
   // =========================================================================
   const saveSettings = async (e: React.FormEvent) => {
@@ -522,6 +598,7 @@ export function AdminDashboardClient({
     { id: "categories", label: "Categories", icon: <FolderKanban className="w-4 h-4" /> },
     { id: "videos", label: "Videos & Hero Reel", icon: <Video className="w-4 h-4" /> },
     { id: "services", label: "Services", icon: <Briefcase className="w-4 h-4" /> },
+    { id: "reviews", label: "Client Reviews", icon: <MessageSquareQuote className="w-4 h-4" /> },
     { id: "homepage", label: "Homepage & About", icon: <Home className="w-4 h-4" /> },
     { id: "settings", label: "Settings & WhatsApp", icon: <Settings className="w-4 h-4" /> },
   ];
@@ -1608,6 +1685,296 @@ export function AdminDashboardClient({
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ================= CLIENT REVIEWS TAB ================= */}
+        {tab === "reviews" && (
+          <div className="space-y-8 max-w-5xl">
+            <div className="border-b border-white/10 pb-6">
+              <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#A66A38]">
+                Verified Client Proof
+              </p>
+              <h1
+                className="mt-1 text-4xl font-normal"
+                style={{ fontFamily: "var(--font-display)" }}
+              >
+                Client Reviews (Branded Frame Template)
+              </h1>
+              <p className="mt-2 text-xs text-[#A69F95] max-w-2xl">
+                Upload any WhatsApp or Instagram DM client review screenshot. Every review is automatically wrapped in the official Teeshow Clicks branded logo frame on the Homepage.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              <form
+                onSubmit={saveReview}
+                className="lg:col-span-7 bg-[#151412] border border-white/15 p-6 space-y-5"
+              >
+                <h2 className="font-mono text-xs uppercase tracking-[0.18em] text-[#A66A38]">
+                  {revForm.id ? "Edit Client Review" : "Add New Client Review"}
+                </h2>
+
+                <div>
+                  <label className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#A69F95] mb-1.5">
+                    Client / Session Label *
+                  </label>
+                  <input
+                    required
+                    placeholder="e.g. Ify Divine · Portrait Session"
+                    value={revForm.label}
+                    onChange={(e) =>
+                      setRevForm({ ...revForm, label: e.target.value })
+                    }
+                    className="w-full bg-[#0C0B0A] border border-white/15 px-3 py-2.5 text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#A69F95] mb-1.5">
+                    WhatsApp / DM Screenshot *
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      required
+                      placeholder="Upload screenshot or paste image URL"
+                      value={revForm.image_url}
+                      onChange={(e) =>
+                        setRevForm({ ...revForm, image_url: e.target.value })
+                      }
+                      className="flex-1 bg-[#0C0B0A] border border-white/15 px-3 py-2.5 text-sm"
+                    />
+                    <label className="bg-[#F4F1EA] text-[#0C0B0A] hover:bg-[#A66A38] hover:text-white px-4 flex items-center gap-2 text-xs font-mono uppercase cursor-pointer transition-colors">
+                      <Upload className="w-3.5 h-3.5" />
+                      {uploading ? "Uploading..." : "Upload"}
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        className="hidden"
+                        onChange={async (e) => {
+                          if (!e.target.files?.length) return;
+                          try {
+                            const up = await uploadImages(e.target.files);
+                            if (up[0]) {
+                              setRevForm((prev) => ({
+                                ...prev,
+                                image_url: up[0].url,
+                              }));
+                              notify("Review screenshot uploaded.");
+                            }
+                          } catch (err) {
+                            notify(
+                              err instanceof Error
+                                ? err.message
+                                : "Upload failed",
+                              "err"
+                            );
+                          } finally {
+                            e.target.value = "";
+                          }
+                        }}
+                      />
+                    </label>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#A69F95] mb-1.5">
+                      Alt Text (Optional)
+                    </label>
+                    <input
+                      placeholder="Accessible description"
+                      value={revForm.alt_text}
+                      onChange={(e) =>
+                        setRevForm({ ...revForm, alt_text: e.target.value })
+                      }
+                      className="w-full bg-[#0C0B0A] border border-white/15 px-3 py-2 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#A69F95] mb-1.5">
+                      Display Order
+                    </label>
+                    <input
+                      type="number"
+                      value={revForm.display_order}
+                      onChange={(e) =>
+                        setRevForm({
+                          ...revForm,
+                          display_order: Number(e.target.value) || 0,
+                        })
+                      }
+                      className="w-full bg-[#0C0B0A] border border-white/15 px-3 py-2 text-sm"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between pt-2">
+                  <label className="inline-flex items-center gap-2 text-xs font-mono uppercase cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={revForm.is_published}
+                      onChange={(e) =>
+                        setRevForm({
+                          ...revForm,
+                          is_published: e.target.checked,
+                        })
+                      }
+                    />
+                    Published on Homepage
+                  </label>
+
+                  <div className="flex gap-2">
+                    {revForm.id && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setRevForm({
+                            id: "",
+                            label: "",
+                            image_url: "",
+                            alt_text: "",
+                            display_order: 0,
+                            is_published: true,
+                          })
+                        }
+                        className="border border-white/15 px-4 py-2 text-xs font-mono uppercase cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                    )}
+                    <button
+                      type="submit"
+                      className="bg-[#F4F1EA] text-[#0C0B0A] hover:bg-[#A66A38] hover:text-white px-6 py-2.5 text-xs font-mono uppercase tracking-[0.16em] cursor-pointer transition-colors"
+                    >
+                      {revForm.id ? "Update Review" : "Add Review"}
+                    </button>
+                  </div>
+                </div>
+              </form>
+
+              {/* Live Branded Frame Preview (exact Homepage template) */}
+              <div className="lg:col-span-5 space-y-2.5">
+                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#A69F95]">
+                  Live Teeshow Clicks Frame Preview
+                </p>
+                <figure className="bg-[#0C0B0A] text-[#F4F1EA] border border-white/20 flex flex-col justify-between">
+                  <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between gap-3 bg-[#141210]">
+                    <BrandLogo
+                      logoUrl={settings.logo_url}
+                      brandName={settings.brand_name}
+                      variant="light"
+                      size="sm"
+                    />
+                    <span className="font-mono text-[9px] uppercase tracking-[0.22em] text-[#E5C9A8]">
+                      Verified &middot; Preview
+                    </span>
+                  </div>
+                  <div className="p-4 bg-[#0C0B0A] min-h-[220px] flex items-center justify-center">
+                    {revForm.image_url ? (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={revForm.image_url}
+                        alt={revForm.label || "Review preview"}
+                        className="w-full h-auto max-h-[280px] object-contain border border-white/10"
+                      />
+                    ) : (
+                      <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#6B655C] text-center px-4">
+                        Upload a WhatsApp or DM screenshot to preview it in the branded frame
+                      </p>
+                    )}
+                  </div>
+                  <figcaption className="px-4 py-3 border-t border-white/10 bg-[#141210] flex items-center justify-between gap-2 font-mono text-[9px] uppercase tracking-[0.18em] text-[#A69F95]">
+                    <span className="truncate text-[#F4F1EA]">
+                      {revForm.label || "Client · Session Label"}
+                    </span>
+                    <span className="shrink-0 text-[#A66A38]">
+                      @teeshow_clickss
+                    </span>
+                  </figcaption>
+                </figure>
+              </div>
+            </div>
+
+            {/* Existing Client Reviews Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {reviews.map((r, idx) => (
+                <div
+                  key={r.id}
+                  className="bg-[#151412] border border-white/10 flex flex-col justify-between"
+                >
+                  <div className="px-3.5 py-2.5 border-b border-white/10 flex items-center justify-between bg-[#100F0E]">
+                    <BrandLogo
+                      logoUrl={settings.logo_url}
+                      brandName={settings.brand_name}
+                      variant="light"
+                      size="sm"
+                    />
+                    <span
+                      className={`font-mono text-[9px] uppercase tracking-[0.16em] px-2 py-0.5 ${
+                        r.is_published
+                          ? "bg-emerald-950 text-emerald-300"
+                          : "bg-white/10 text-[#A69F95]"
+                      }`}
+                    >
+                      {r.is_published ? `Live · 0${idx + 1}` : "Hidden"}
+                    </span>
+                  </div>
+
+                  <div className="p-3 bg-[#0C0B0A] flex items-center justify-center">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={r.image_url}
+                      alt={r.alt_text || r.label}
+                      className="w-full h-44 object-contain border border-white/10"
+                    />
+                  </div>
+
+                  <div className="p-3.5 border-t border-white/10 flex items-center justify-between gap-2">
+                    <p className="text-xs font-medium truncate">{r.label}</p>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setRevForm({
+                            id: r.id,
+                            label: r.label,
+                            image_url: r.image_url,
+                            alt_text: r.alt_text,
+                            display_order: r.display_order,
+                            is_published: r.is_published,
+                          })
+                        }
+                        className="bg-white/10 hover:bg-white/20 px-2.5 py-1 text-[10px] font-mono uppercase cursor-pointer"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => toggleReviewPublished(r)}
+                        title={r.is_published ? "Hide review" : "Publish review"}
+                        className="border border-white/15 p-1 cursor-pointer"
+                      >
+                        {r.is_published ? (
+                          <Eye className="w-3.5 h-3.5" />
+                        ) : (
+                          <EyeOff className="w-3.5 h-3.5 text-[#A69F95]" />
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => deleteReview(r.id)}
+                        title="Delete review"
+                        className="border border-red-500/30 text-red-400 p-1 cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </div>
                 </div>
               ))}

@@ -76,6 +76,16 @@ export interface ServiceItem {
   updated_at: string;
 }
 
+export interface ReviewItem {
+  id: string;
+  label: string;
+  image_url: string;
+  alt_text: string;
+  display_order: number;
+  is_published: boolean;
+  created_at: string;
+}
+
 export interface SiteSettings {
   brand_name: string;
   logo_url: string;

@@ -194,6 +194,24 @@ CREATE POLICY "Public insert conversion events" ON public.conversion_events
 CREATE POLICY "Admins read conversion events" ON public.conversion_events
   FOR SELECT USING (public.is_admin());
 
+-- 9. Client Reviews (WhatsApp/DM review screenshots framed in Teeshow Clicks brand template)
+CREATE TABLE IF NOT EXISTS public.reviews (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  label TEXT NOT NULL,
+  image_url TEXT NOT NULL,
+  alt_text TEXT NOT NULL DEFAULT '',
+  display_order INTEGER NOT NULL DEFAULT 0,
+  is_published BOOLEAN NOT NULL DEFAULT true,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE public.reviews ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Public read published reviews" ON public.reviews
+  FOR SELECT USING (is_published = true OR public.is_admin());
+CREATE POLICY "Admins manage reviews" ON public.reviews
+  FOR ALL USING (public.is_admin()) WITH CHECK (public.is_admin());
+
 -- ============================================================================
 -- STORAGE BUCKET & POLICIES (Supabase Storage)
 -- ============================================================================

@@ -7,6 +7,7 @@ import type {
   ConversionSummary,
   Project,
   ProjectImage,
+  ReviewItem,
   ServiceItem,
   SiteSettings,
   VideoItem,
@@ -36,6 +37,7 @@ interface StoreState {
   projectImages: ProjectImage[];
   videos: VideoItem[];
   services: ServiceItem[];
+  reviews: ReviewItem[];
   settings: Record<string, string>;
   events: ConversionEventRecord[];
 }
@@ -135,6 +137,53 @@ function createInitialStore(): StoreState {
       created_at: s.created_at,
       updated_at: s.updated_at,
     })),
+    reviews: [
+      {
+        id: "rev-01",
+        label: "Ify Divine · Portrait Session",
+        image_url: "/uploads/images/review-01.webp",
+        alt_text: "Verified WhatsApp client review from Ify Divine for Teshow-Clickss",
+        display_order: 1,
+        is_published: true,
+        created_at: "2026-12-16T00:00:00.000Z",
+      },
+      {
+        id: "rev-02",
+        label: "Bolanle · Studio Portraits",
+        image_url: "/uploads/images/review-02.webp",
+        alt_text: "Verified WhatsApp client review from Bolanle for Teshow-Clickss",
+        display_order: 2,
+        is_published: true,
+        created_at: "2026-12-16T00:00:00.000Z",
+      },
+      {
+        id: "rev-03",
+        label: "Lifestyle Delivery · Lagos",
+        image_url: "/uploads/images/review-03.webp",
+        alt_text: "Verified WhatsApp client review after lifestyle gallery delivery",
+        display_order: 3,
+        is_published: true,
+        created_at: "2026-12-16T00:00:00.000Z",
+      },
+      {
+        id: "rev-04",
+        label: "Session Feedback · Lagos",
+        image_url: "/uploads/images/review-04.webp",
+        alt_text: "Verified WhatsApp client thank-you note after photography session",
+        display_order: 4,
+        is_published: true,
+        created_at: "2026-12-16T00:00:00.000Z",
+      },
+      {
+        id: "rev-05",
+        label: "Client Reaction · Cover Frame",
+        image_url: "/uploads/images/review-05.webp",
+        alt_text: "Verified WhatsApp client reaction to Teshow-Clickss cover photography",
+        display_order: 5,
+        is_published: true,
+        created_at: "2026-12-16T00:00:00.000Z",
+      },
+    ],
     settings,
     events: [],
   };
@@ -584,6 +633,59 @@ export function updateVideoById(
 export function deleteVideoById(id: string) {
   const store = getStore();
   store.videos = store.videos.filter((v) => v.id !== id);
+}
+
+// ============================================================================
+// CLIENT REVIEWS (Branded Screenshot Frames)
+// ============================================================================
+
+export function listReviews(onlyPublished = true): ReviewItem[] {
+  return getStore()
+    .reviews.filter((r) => (onlyPublished ? r.is_published : true))
+    .sort((a, b) => a.display_order - b.display_order);
+}
+
+export function createReview(input: {
+  label: string;
+  image_url: string;
+  alt_text?: string;
+  display_order?: number;
+  is_published?: boolean;
+}) {
+  const store = getStore();
+  const item: ReviewItem = {
+    id: crypto.randomUUID(),
+    label: input.label.trim(),
+    image_url: input.image_url,
+    alt_text:
+      input.alt_text?.trim() ||
+      `Verified client review — ${input.label.trim()} for Teshow-Clickss`,
+    display_order: input.display_order || store.reviews.length + 1,
+    is_published: input.is_published ?? true,
+    created_at: new Date().toISOString(),
+  };
+  store.reviews.push(item);
+  return item;
+}
+
+export function updateReviewById(
+  id: string,
+  patch: Partial<Omit<ReviewItem, "id" | "created_at">>
+): ReviewItem | null {
+  const store = getStore();
+  const idx = store.reviews.findIndex((r) => r.id === id);
+  if (idx === -1) return null;
+  store.reviews[idx] = {
+    ...store.reviews[idx],
+    ...patch,
+    label: patch.label?.trim() ?? store.reviews[idx].label,
+  };
+  return store.reviews[idx];
+}
+
+export function deleteReviewById(id: string) {
+  const store = getStore();
+  store.reviews = store.reviews.filter((r) => r.id !== id);
 }
 
 // ============================================================================

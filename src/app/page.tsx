@@ -3,6 +3,7 @@ import {
   getSiteSettings,
   listCategories,
   listProjects,
+  listReviews,
   listVideos,
 } from "@/lib/db";
 import { HomeClient } from "@/components/HomeClient";
@@ -14,8 +15,11 @@ export default function HomePage() {
   const categories = listCategories(true);
   const featured = listProjects({ onlyPublished: true, featuredOnly: true });
   const fallbackProjects =
-    featured.length > 0 ? featured : listProjects({ onlyPublished: true }).slice(0, 4);
+    featured.length > 0
+      ? featured
+      : listProjects({ onlyPublished: true }).slice(0, 4);
   const btsVideos = listVideos(true, "bts");
+  const reviews = listReviews(true);
 
   return (
     <HomeClient
@@ -23,6 +27,7 @@ export default function HomePage() {
       featuredProjects={fallbackProjects}
       categories={categories}
       btsVideos={btsVideos}
+      reviews={reviews}
     />
   );
 }
